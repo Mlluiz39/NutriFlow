@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>GLP Fit AI — Ajustes</title>
+  <link rel="stylesheet" href="../theme.css" />
+  <style>
+    .settings-section {
+      margin-bottom: 24px;
+    }
+    .settings-section .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-item:last-child { border-bottom: none; }
+    .setting-item .left { display: flex; align-items: center; gap: 12px; }
+    .setting-item .left .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .setting-item .left .info .title { font-weight: 600; font-size: 0.9375rem; }
+    .setting-item .left .info .sub { font-size: 0.75rem; color: var(--muted); }
+
+    .toggle {
+      width: 44px;
+      height: 24px;
+      background: var(--border);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle .knob {
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+    .toggle.on .knob { transform: translateX(20px); }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .profile-card .avatar-large {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent-bg);
+      color: var(--accent-dim);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 24px;
+    }
+    .profile-card .info .name { font-weight: 700; font-size: 1.125rem; }
+    .profile-card .info .email { font-size: 0.8125rem; color: var(--muted); }
+
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .plan-free { background: var(--border); color: var(--muted); }
+    .plan-premium { background: var(--accent-bg); color: var(--accent-dim); }
+
+    .disclaimer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+    .disclaimer-box h4 { margin-bottom: 8px; color: var(--warning); }
+    .disclaimer-box ul { list-style: none; padding: 0; }
+    .disclaimer-box ul li { padding: 4px 0; padding-left: 16px; position: relative; }
+    .disclaimer-box ul li::before { content: '•'; position: absolute; left: 0; color: var(--muted); }
+
+    .danger-zone {
+      border: 1.5px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .danger-zone .title { font-weight: 700; color: var(--danger); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" style="padding-bottom:80px;">
+    <div class="app-header">
+      <div class="logo">
+        <div class="logo-mark">G</div>
+        <span style="font-weight:700;font-size:1rem;">GLP Fit AI</span>
+      </div>
+      <span class="plan-badge plan-premium">⭐ Premium</span>
+    </div>
+
+    <div class="page-title">
+      <h1>Ajustes</h1>
+    </div>
+
+    <!-- Profile -->
+    <div class="profile-card">
+      <div class="avatar-large">M</div>
+      <div class="info">
+        <div class="name">Maria</div>
+        <div class="email">maria@email.com</div>
+      </div>
+      <button class="btn btn-sm btn-outline" style="margin-left:auto;">Editar</button>
+    </div>
+
+    <!-- Settings sections -->
+    <div class="settings-section">
+      <div class="section-title">Preferências</div>
+      <div class="card">
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--accent-bg);">🌙</div>
+            <div class="info">
+              <div class="title">Modo escuro</div>
+              <div class="sub">Tema escuro para todo o app</div>
+            </div>
+          </div>
+          <div class="toggle" id="dark-toggle" onclick="toggleDark()"><div class="knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--accent-bg);">🔔</div>
+            <div class="info">
+              <div class="title">Notificações</div>
+              <div class="sub">Lembretes de refeições e hidratação</div>
+            </div>
+          </div>
+          <div class="toggle on" id="notif-toggle" onclick="toggleNotif()"><div class="knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--accent-bg);">📊</div>
+            <div class="info">
+              <div class="title">Metas personalizadas</div>
+              <div class="sub">Calorias, proteína e água</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost">Ajustar →</button>
+        </div>
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--accent-bg);">🌐</div>
+            <div class="info">
+              <div class="title">Idioma</div>
+              <div class="sub">Português (Brasil)</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost">Alterar →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dados -->
+    <div class="settings-section">
+      <div class="section-title">Meus dados</div>
+      <div class="card">
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--protein-bg);">📏</div>
+            <div class="info">
+              <div class="title">Dados corporais</div>
+              <div class="sub">Peso, altura, metas</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost">Editar →</button>
+        </div>
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--protein-bg);">💊</div>
+            <div class="info">
+              <div class="title">Medicação</div>
+              <div class="sub">Mounjaro · 10mg</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost">Editar →</button>
+        </div>
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--protein-bg);">📥</div>
+            <div class="info">
+              <div class="title">Exportar dados</div>
+              <div class="sub">CSV, PDF, compartilhar com nutricionista</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost">Exportar →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plano -->
+    <div class="settings-section">
+      <div class="section-title">Plano</div>
+      <div class="card">
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--accent-bg);">⭐</div>
+            <div class="info">
+              <div class="title">GLP Fit AI Premium</div>
+              <div class="sub">IA ilimitada · Relatórios · Dashboards completos</div>
+            </div>
+          </div>
+          <span class="plan-badge plan-premium">Ativo</span>
+        </div>
+        <div class="setting-item">
+          <div class="left">
+            <div class="icon" style="background:var(--accent-bg);">📋</div>
+            <div class="info">
+              <div class="title">Histórico</div>
+              <div class="sub">Acesso a todos os dados desde o início</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avisos legais -->
+    <div class="settings-section">
+      <div class="section-title">Saúde & Compliance</div>
+      <div class="disclaimer-box">
+        <h4>⚠️ Avisos importantes</h4>
+        <ul>
+          <li>GLP Fit AI não substitui acompanhamento médico</li>
+          <li>Não ajustamos doses de medicamentos</li>
+          <li>Não prescrevemos tratamentos</li>
+          <li>Conteúdo exclusivamente educativo</li>
+          <li>Consulte sempre seu médico antes de mudar sua dieta</li>
+        </ul>
+        <div class="divider"></div>
+        <p style="font-size:0.75rem;color:var(--muted);">LGPD — Seus dados são criptografados e não compartilhados com terceiros.</p>
+        <button class="btn btn-sm btn-ghost mt-8">Política de privacidade →</button>
+        <button class="btn btn-sm btn-ghost">Termos de uso →</button>
+      </div>
+    </div>
+
+    <!-- Sair -->
+    <div class="danger-zone mb-16">
+      <div class="title">Zona de perigo</div>
+      <p style="font-size:0.8125rem;color:var(--muted);margin-bottom:12px;">Estas ações são irreversíveis.</p>
+      <button class="btn btn-outline btn-full" style="border-color:var(--danger);color:var(--danger);" onclick="if(confirm('Tem certeza?')) alert('Conta excluída')">Excluir conta</button>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Hoje</span>
+    </a>
+    <a href="meal-plans.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      <span>Cardápio</span>
+    </a>
+    <a href="symptoms.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Sintomas</span>
+    </a>
+    <a href="recipes.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+      <span>Receitas</span>
+    </a>
+    <a href="settings.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </a>
+  </nav>
+
+  <script>
+    function toggleDark() {
+      var el = document.getElementById('dark-toggle');
+      el.classList.toggle('on');
+    }
+    function toggleNotif() {
+      var el = document.getElementById('notif-toggle');
+      el.classList.toggle('on');
+    }
+  </script>
+</body>
+</html>

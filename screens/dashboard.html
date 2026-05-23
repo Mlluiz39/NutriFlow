@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>GLP Fit AI — Dashboard</title>
+  <link rel="stylesheet" href="../theme.css" />
+  <style>
+    .greeting {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .greeting strong { color: var(--fg); }
+
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warning-bg);
+      color: var(--warning);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .metric-highlight {
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .metric-highlight .big {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .metric-highlight .sub {
+      font-size: 0.8125rem;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .metric-row .metric-card { flex: 1; }
+
+    .evolution-chart {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .evolution-chart .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .evolution-chart .chart-title { font-weight: 600; font-size: 0.9375rem; }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 100px;
+      padding-top: 8px;
+    }
+    .chart-bars .bar {
+      flex: 1;
+      background: var(--accent-bg);
+      border-radius: 4px 4px 0 0;
+      min-height: 8px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: height 0.5s ease;
+    }
+    .chart-bars .bar .bar-label {
+      position: absolute;
+      bottom: -18px;
+      font-size: 0.625rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .chart-bars .bar.bar-current { background: var(--accent); }
+
+    .adherence-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .adherence-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .adherence-pct {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item .check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .checklist-item .check.done {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    .checklist-item .check.done::after {
+      content: '✓';
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .checklist-item .check-text { font-size: 0.875rem; font-weight: 500; flex: 1; }
+    .checklist-item .check-text.done { text-decoration: line-through; color: var(--muted); }
+
+    .nutri-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nutri-card .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .nutri-card .info { flex: 1; }
+    .nutri-card .info .title { font-weight: 600; font-size: 0.875rem; }
+    .nutri-card .info .detail { font-size: 0.75rem; color: var(--muted); }
+    .nutri-card .value { font-weight: 700; font-size: 1.125rem; }
+
+    .tip-card {
+      background: var(--accent-bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: flex-start;
+    }
+    .tip-card .tip-icon { font-size: 1.25rem; flex-shrink: 0; }
+    .tip-card .tip-text { font-size: 0.8125rem; color: var(--fg); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" style="padding-bottom:80px;">
+    <div class="app-header">
+      <div class="logo">
+        <div class="logo-mark">G</div>
+        <span style="font-weight:700;font-size:1rem;">GLP Fit AI</span>
+      </div>
+      <div class="streak-badge">🔥 6 dias</div>
+    </div>
+
+    <div class="greeting mb-12">Olá, <strong>Maria</strong> — aqui está seu resumo de hoje</div>
+
+    <!-- Highlight metric -->
+    <div class="metric-highlight fade-in">
+      <div class="big">74,3 kg</div>
+      <div class="sub">↓ 2,1 kg desde o início · meta: 68 kg</div>
+    </div>
+
+    <!-- Metric row -->
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="value" style="color:var(--protein);">82g</div>
+        <div class="label">Proteína</div>
+        <div class="change change-up">+12g hoje</div>
+      </div>
+      <div class="metric-card">
+        <div class="value" style="color:var(--hydration);">1.4L</div>
+        <div class="label">Hidratação</div>
+        <div class="change change-down">-0.3L meta</div>
+      </div>
+      <div class="metric-card">
+        <div class="value" style="color:var(--warning);">1.420</div>
+        <div class="label">Calorias</div>
+        <div class="change change-flat">meta 1.600</div>
+      </div>
+    </div>
+
+    <!-- Adherence checklist -->
+    <div class="adherence-container">
+      <div class="adherence-header">
+        <span class="font-semibold">Check-in diário</span>
+        <span class="adherence-pct">71%</span>
+      </div>
+      <div class="progress-bar mb-16"><div class="fill fill-success" style="width:71%;"></div></div>
+
+      <div id="checklist">
+        <div class="checklist-item" data-done="true">
+          <div class="check done"></div>
+          <span class="check-text done">Café da manhã registrado</span>
+        </div>
+        <div class="checklist-item" data-done="true">
+          <div class="check done"></div>
+          <span class="check-text done">Almoço registrado</span>
+        </div>
+        <div class="checklist-item" data-done="false">
+          <div class="check"></div>
+          <span class="check-text">Jantar registrado</span>
+        </div>
+        <div class="checklist-item" data-done="false">
+          <div class="check"></div>
+          <span class="check-text">Beber 2L de água</span>
+        </div>
+        <div class="checklist-item" data-done="true">
+          <div class="check done"></div>
+          <span class="check-text done">Sintomas registrados</span>
+        </div>
+        <div class="checklist-item" data-done="false">
+          <div class="check"></div>
+          <span class="check-text">30 min de atividade</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly evolution -->
+    <div class="evolution-chart">
+      <div class="chart-header">
+        <span class="chart-title">Evolução semanal</span>
+        <span class="pill pill-accent">Peso</span>
+      </div>
+      <div class="chart-bars" id="weight-chart">
+        <div class="bar" style="height:80%;"><span class="bar-label">Seg</span></div>
+        <div class="bar" style="height:78%;"><span class="bar-label">Ter</span></div>
+        <div class="bar" style="height:76%;"><span class="bar-label">Qua</span></div>
+        <div class="bar" style="height:74%;"><span class="bar-label">Qui</span></div>
+        <div class="bar" style="height:75%;"><span class="bar-label">Sex</span></div>
+        <div class="bar" style="height:72%;"><span class="bar-label">Sáb</span></div>
+        <div class="bar bar-current" style="height:71%;"><span class="bar-label">Hoje</span></div>
+      </div>
+    </div>
+
+    <!-- Tip -->
+    <div class="tip-card slide-up">
+      <span class="tip-icon">💧</span>
+      <div class="tip-text"><strong>Dica do dia:</strong> GLP-1 pode reduzir a sensação de sede. Tente beber água a cada refeição — um copo de 250ml no café, almoço e jantar já soma 750ml.</div>
+    </div>
+
+    <!-- Nutrition quick view -->
+    <h3 class="mb-12">Próximas refeições</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="nutri-card">
+        <div class="icon" style="background:var(--accent-bg);color:var(--accent-dim);">C</div>
+        <div class="info">
+          <div class="title">Café da manhã</div>
+          <div class="detail">✓ Registrado · 320 kcal · 28g proteína</div>
+        </div>
+        <span class="pill pill-success">OK</span>
+      </div>
+      <div class="nutri-card">
+        <div class="icon" style="background:var(--warning-bg);color:var(--warning);">A</div>
+        <div class="info">
+          <div class="title">Almoço</div>
+          <div class="detail">✓ Registrado · 480 kcal · 32g proteína</div>
+        </div>
+        <span class="pill pill-success">OK</span>
+      </div>
+      <div class="nutri-card">
+        <div class="icon" style="background:var(--border);color:var(--muted);">J</div>
+        <div class="info">
+          <div class="title">Jantar</div>
+          <div class="detail">⏳ Pendente · sugestão disponível</div>
+        </div>
+        <a href="meal-plans.html" class="btn btn-sm btn-primary">Ver</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Hoje</span>
+    </a>
+    <a href="meal-plans.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      <span>Cardápio</span>
+    </a>
+    <a href="symptoms.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Sintomas</span>
+    </a>
+    <a href="recipes.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+      <span>Receitas</span>
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </a>
+  </nav>
+
+  <script>
+    // Checklist toggle
+    document.querySelectorAll('.checklist-item .check').forEach(function(el) {
+      el.addEventListener('click', function() {
+        var item = this.closest('.checklist-item');
+        var done = item.dataset.done === 'true';
+        item.dataset.done = done ? 'false' : 'true';
+        this.classList.toggle('done');
+        var text = item.querySelector('.check-text');
+        text.classList.toggle('done');
+        updateAdherence();
+      });
+    });
+
+    function updateAdherence() {
+      var items = document.querySelectorAll('.checklist-item');
+      var done = 0;
+      items.forEach(function(it) { if (it.dataset.done === 'true') done++; });
+      var pct = Math.round((done / items.length) * 100);
+      document.querySelector('.adherence-pct').textContent = pct + '%';
+      document.querySelector('.adherence-container .fill').style.width = pct + '%';
+    }
+  </script>
+</body>
+</html>

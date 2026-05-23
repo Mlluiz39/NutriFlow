@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>GLP Fit AI — Receitas</title>
+  <link rel="stylesheet" href="../theme.css" />
+  <style>
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .search-bar .input { flex: 1; }
+    .search-bar .btn { flex-shrink: 0; }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .filter-chip {
+      padding: 6px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .filter-chip:hover { border-color: var(--accent); }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .recipe-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.15s;
+    }
+    .recipe-card:hover { box-shadow: var(--shadow-md); }
+
+    .recipe-card .recipe-img {
+      height: 120px;
+      background: var(--accent-bg);
+      display: grid;
+      place-items: center;
+      font-size: 2.5rem;
+      color: var(--accent-dim);
+    }
+    .recipe-card .recipe-body { padding: 14px; }
+    .recipe-card .recipe-title {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      margin-bottom: 2px;
+    }
+    .recipe-card .recipe-desc {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .recipe-card .recipe-tags {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .recipe-card .recipe-stats {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .recipe-detail {
+      display: none;
+    }
+    .recipe-detail.open {
+      display: block;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .ingredient-list {
+      list-style: none;
+      padding: 0;
+    }
+    .ingredient-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+    .ingredient-list li .qty { font-weight: 600; color: var(--accent-dim); }
+
+    .step-list {
+      list-style: none;
+      counter-reset: step-counter;
+      padding: 0;
+    }
+    .step-list li {
+      counter-increment: step-counter;
+      padding: 8px 0 8px 32px;
+      position: relative;
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 24px;
+      height: 24px;
+      background: var(--accent-bg);
+      color: var(--accent-dim);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" style="padding-bottom:80px;">
+    <div class="app-header">
+      <div class="logo">
+        <div class="logo-mark">G</div>
+        <span style="font-weight:700;font-size:1rem;">GLP Fit AI</span>
+      </div>
+      <a href="meal-plans.html" class="btn btn-sm btn-ghost">Cardápio</a>
+    </div>
+
+    <div class="page-title">
+      <h1>Receitas inteligentes</h1>
+      <p>Pequenas porções · Preparo rápido · Alta proteína</p>
+    </div>
+
+    <!-- Search + filters -->
+    <div class="search-bar">
+      <input type="text" class="input" placeholder="Buscar receitas..." id="recipe-search" />
+      <button class="btn btn-primary btn-sm" onclick="filterRecipes()">Buscar</button>
+    </div>
+
+    <div class="filter-chips" id="filter-chips">
+      <span class="filter-chip active" data-filter="all">Todas</span>
+      <span class="filter-chip" data-filter="breakfast">Café</span>
+      <span class="filter-chip" data-filter="lunch">Almoço</span>
+      <span class="filter-chip" data-filter="dinner">Jantar</span>
+      <span class="filter-chip" data-filter="snack">Lanches</span>
+      <span class="filter-chip" data-filter="high-protein">Alta proteína</span>
+      <span class="filter-chip" data-filter="quick">Rápidas</span>
+    </div>
+
+    <!-- Recipe grid -->
+    <div class="recipe-grid" id="recipe-grid">
+      <div class="recipe-card" data-tags="breakfast high-protein quick">
+        <div class="recipe-img">🍳</div>
+        <div class="recipe-body">
+          <div class="recipe-title">Omelete de claras com espinafre</div>
+          <div class="recipe-desc">Omelete leve de 2 claras + 1 ovo com espinafre refogado. Rica em proteína e de digestão super rápida.</div>
+          <div class="recipe-tags">
+            <span class="pill pill-accent">Café</span>
+            <span class="pill pill-protein">28g prot</span>
+          </div>
+          <div class="recipe-stats">
+            <span>⏱ 8 min</span>
+            <span>🔥 320 kcal</span>
+          </div>
+          <button class="btn btn-sm btn-ghost mt-8" onclick="toggleDetail(this)">Ver receita</button>
+          <div class="recipe-detail">
+            <div class="divider"></div>
+            <h4 class="mb-8">Ingredientes</h4>
+            <ul class="ingredient-list mb-16">
+              <li><span>Claras de ovo</span><span class="qty">2 unidades</span></li>
+              <li><span>Ovo inteiro</span><span class="qty">1 unidade</span></li>
+              <li><span>Espinafre fresco</span><span class="qty">1 punhado</span></li>
+              <li><span>Azeite</span><span class="qty">1 colher (chá)</span></li>
+              <li><span>Sal e pimenta</span><span class="qty">a gosto</span></li>
+            </ul>
+            <h4 class="mb-8">Modo de preparo</h4>
+            <ol class="step-list">
+              <li>Refogue o espinafre em uma frigideira antiaderente com um fio de azeite até murchar.</li>
+              <li>Bata as claras e o ovo com uma pitada de sal e pimenta.</li>
+              <li>Despeje sobre o espinafre e cozinhe em fogo médio até firmar.</li>
+              <li>Dobre ao meio e sirva em seguida.</li>
+            </ol>
+            <button class="btn btn-secondary btn-sm btn-full mt-8" onclick="alert('Receita adicionada ao cardápio de amanhã!')">Adicionar ao cardápio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="recipe-card" data-tags="lunch high-protein quick">
+        <div class="recipe-img">🥗</div>
+        <div class="recipe-body">
+          <div class="recipe-title">Salada de frango com quinoa</div>
+          <div class="recipe-desc">Peito de frango desfiado sobre cama de quinoa com legumes frescos. Refeição completa e de digestão leve.</div>
+          <div class="recipe-tags">
+            <span class="pill pill-accent">Almoço</span>
+            <span class="pill pill-protein">35g prot</span>
+          </div>
+          <div class="recipe-stats">
+            <span>⏱ 20 min</span>
+            <span>🔥 420 kcal</span>
+          </div>
+          <button class="btn btn-sm btn-ghost mt-8" onclick="toggleDetail(this)">Ver receita</button>
+          <div class="recipe-detail">
+            <div class="divider"></div>
+            <h4 class="mb-8">Ingredientes</h4>
+            <ul class="ingredient-list mb-16">
+              <li><span>Peito de frango</span><span class="qty">150g</span></li>
+              <li><span>Quinoa em grãos</span><span class="qty">1/2 xícara</span></li>
+              <li><span>Tomate-cereja</span><span class="qty">6 unidades</span></li>
+              <li><span>Pepino</span><span class="qty">1/2 unidade</span></li>
+              <li><span>Azeite, limão e ervas</span><span class="qty">a gosto</span></li>
+            </ul>
+            <h4 class="mb-8">Modo de preparo</h4>
+            <ol class="step-list">
+              <li>Cozinhe o peito de frango em água com sal até ficar macio. Desfie.</li>
+              <li>Cozinhe a quinoa conforme instruções da embalagem e deixe esfriar.</li>
+              <li>Corte os tomates-cereja ao meio e o pepino em cubos.</li>
+              <li>Misture tudo com azeite, suco de limão e ervas frescas.</li>
+            </ol>
+            <button class="btn btn-secondary btn-sm btn-full mt-8" onclick="alert('Receita adicionada ao cardápio de amanhã!')">Adicionar ao cardápio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="recipe-card" data-tags="dinner quick">
+        <div class="recipe-img">🥣</div>
+        <div class="recipe-body">
+          <div class="recipe-title">Sopa de legumes com frango</div>
+          <div class="recipe-desc">Sopa leve e nutritiva que ajuda na hidratação e é de digestão super confortável para usuários GLP-1.</div>
+          <div class="recipe-tags">
+            <span class="pill pill-accent">Jantar</span>
+            <span class="pill pill-protein">25g prot</span>
+          </div>
+          <div class="recipe-stats">
+            <span>⏱ 25 min</span>
+            <span>🔥 280 kcal</span>
+          </div>
+          <button class="btn btn-sm btn-ghost mt-8" onclick="toggleDetail(this)">Ver receita</button>
+          <div class="recipe-detail">
+            <div class="divider"></div>
+            <h4 class="mb-8">Ingredientes</h4>
+            <ul class="ingredient-list mb-16">
+              <li><span>Peito de frango picado</span><span class="qty">120g</span></li>
+              <li><span>Abóbora</span><span class="qty">1 xícara</span></li>
+              <li><span>Cenoura</span><span class="qty">1 unidade</span></li>
+              <li><span>Abobrinha</span><span class="qty">1/2 unidade</span></li>
+              <li><span>Caldo de legumes (caseiro)</span><span class="qty">500ml</span></li>
+            </ul>
+            <h4 class="mb-8">Modo de preparo</h4>
+            <ol class="step-list">
+              <li>Corte todos os legumes em cubos médios.</li>
+              <li>Refogue o frango picado em um fio de azeite até dourar.</li>
+              <li>Adicione os legumes e o caldo. Cozinhe por 15 minutos.</li>
+              <li>Tempere com ervas frescas e sirva morno.</li>
+            </ol>
+            <button class="btn btn-secondary btn-sm btn-full mt-8" onclick="alert('Receita adicionada ao cardápio de amanhã!')">Adicionar ao cardápio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="recipe-card" data-tags="snack high-protein quick">
+        <div class="recipe-img">🥤</div>
+        <div class="recipe-body">
+          <div class="recipe-title">Smoothie proteico de banana</div>
+          <div class="recipe-desc">Bebida cremosa e refrescante com whey protein, banana e canela. Ideal para o lanche da tarde.</div>
+          <div class="recipe-tags">
+            <span class="pill pill-accent">Lanche</span>
+            <span class="pill pill-protein">20g prot</span>
+          </div>
+          <div class="recipe-stats">
+            <span>⏱ 3 min</span>
+            <span>🔥 200 kcal</span>
+          </div>
+          <button class="btn btn-sm btn-ghost mt-8" onclick="toggleDetail(this)">Ver receita</button>
+          <div class="recipe-detail">
+            <div class="divider"></div>
+            <h4 class="mb-8">Ingredientes</h4>
+            <ul class="ingredient-list mb-16">
+              <li><span>Whey protein isolado (baunilha)</span><span class="qty">1 scoop</span></li>
+              <li><span>Banana congelada</span><span class="qty">1/2 unidade</span></li>
+              <li><span>Leite desnatado ou bebida vegetal</span><span class="qty">200ml</span></li>
+              <li><span>Canela em pó</span><span class="qty">1 pitada</span></li>
+              <li><span>Gelo</span><span class="qty">3 cubos</span></li>
+            </ul>
+            <h4 class="mb-8">Modo de preparo</h4>
+            <ol class="step-list">
+              <li>Coloque todos os ingredientes no liquidificador.</li>
+              <li>Bata por 30 segundos até ficar homogêneo.</li>
+              <li>Sirva imediatamente.</li>
+            </ol>
+            <button class="btn btn-secondary btn-sm btn-full mt-8" onclick="alert('Receita adicionada ao cardápio de amanhã!')">Adicionar ao cardápio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="recipe-card" data-tags="breakfast quick">
+        <div class="recipe-img">🥑</div>
+        <div class="recipe-body">
+          <div class="recipe-title">Torrada integral com abacate</div>
+          <div class="recipe-desc">Café da manhã prático com gorduras boas e fibras. Combinação leve que sustenta sem pesar.</div>
+          <div class="recipe-tags">
+            <span class="pill pill-accent">Café</span>
+            <span class="pill pill-success">15g gor</span>
+          </div>
+          <div class="recipe-stats">
+            <span>⏱ 5 min</span>
+            <span>🔥 280 kcal</span>
+          </div>
+          <button class="btn btn-sm btn-ghost mt-8" onclick="toggleDetail(this)">Ver receita</button>
+          <div class="recipe-detail">
+            <div class="divider"></div>
+            <h4 class="mb-8">Ingredientes</h4>
+            <ul class="ingredient-list mb-16">
+              <li><span>Pão integral</span><span class="qty">2 fatias</span></li>
+              <li><span>Abacate</span><span class="qty">1/2 unidade</span></li>
+              <li><span>Limão</span><span class="qty">a gosto</span></li>
+              <li><span>Flocos de pimenta</span><span class="qty">a gosto</span></li>
+              <li><span>Sal</span><span class="qty">1 pitada</span></li>
+            </ul>
+            <h4 class="mb-8">Modo de preparo</h4>
+            <ol class="step-list">
+              <li>Toste as fatias de pão integral.</li>
+              <li>Amasse o abacate com um garfo e tempere com limão, sal e pimenta.</li>
+              <li>Espalhe sobre as torradas e sirva.</li>
+            </ol>
+            <button class="btn btn-secondary btn-sm btn-full mt-8" onclick="alert('Receita adicionada ao cardápio de amanhã!')">Adicionar ao cardápio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="recipe-card" data-tags="dinner high-protein">
+        <div class="recipe-img">🐟</div>
+        <div class="recipe-body">
+          <div class="recipe-title">Filé de peixe ao forno</div>
+          <div class="recipe-desc">Peixe branco temperado com ervas e assado com legumes. Proteína magra de digestão leve para o jantar.</div>
+          <div class="recipe-tags">
+            <span class="pill pill-accent">Jantar</span>
+            <span class="pill pill-protein">32g prot</span>
+          </div>
+          <div class="recipe-stats">
+            <span>⏱ 20 min</span>
+            <span>🔥 340 kcal</span>
+          </div>
+          <button class="btn btn-sm btn-ghost mt-8" onclick="toggleDetail(this)">Ver receita</button>
+          <div class="recipe-detail">
+            <div class="divider"></div>
+            <h4 class="mb-8">Ingredientes</h4>
+            <ul class="ingredient-list mb-16">
+              <li><span>Filé de tilápia ou merluza</span><span class="qty">150g</span></li>
+              <li><span>Abobrinha em rodelas</span><span class="qty">1/2 unidade</span></li>
+              <li><span>Tomate em rodelas</span><span class="qty">1 unidade</span></li>
+              <li><span>Azeite, alho e ervas</span><span class="qty">a gosto</span></li>
+              <li><span>Suco de limão</span><span class="qty">1 colher (sopa)</span></li>
+            </ul>
+            <h4 class="mb-8">Modo de preparo</h4>
+            <ol class="step-list">
+              <li>Tempere o filé com limão, alho, sal e ervas. Deixe descansar 5 min.</li>
+              <li>Disponha o peixe em uma assadeira forrada com papel manteiga.</li>
+              <li>Coloque as rodelas de abobrinha e tomate ao redor.</li>
+              <li>Regue com azeite e asse a 200°C por 15 minutos.</li>
+            </ol>
+            <button class="btn btn-secondary btn-sm btn-full mt-8" onclick="alert('Receita adicionada ao cardápio de amanhã!')">Adicionar ao cardápio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Hoje</span>
+    </a>
+    <a href="meal-plans.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      <span>Cardápio</span>
+    </a>
+    <a href="symptoms.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Sintomas</span>
+    </a>
+    <a href="recipes.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+      <span>Receitas</span>
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </a>
+  </nav>
+
+  <script>
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+        this.classList.add('active');
+        filterRecipes();
+      });
+    });
+
+    function filterRecipes() {
+      var activeFilter = document.querySelector('.filter-chip.active');
+      var filter = activeFilter ? activeFilter.dataset.filter : 'all';
+      var query = document.getElementById('recipe-search').value.toLowerCase();
+
+      document.querySelectorAll('.recipe-card').forEach(function(card) {
+        var tags = card.dataset.tags || '';
+        var title = card.querySelector('.recipe-title').textContent.toLowerCase();
+        var matchesFilter = filter === 'all' || tags.indexOf(filter) !== -1;
+        var matchesSearch = !query || title.indexOf(query) !== -1;
+        card.style.display = matchesFilter && matchesSearch ? '' : 'none';
+      });
+    }
+
+    function toggleDetail(btn) {
+      var detail = btn.parentElement.querySelector('.recipe-detail');
+      var isOpen = detail.classList.contains('open');
+      detail.classList.toggle('open');
+      btn.textContent = isOpen ? 'Ver receita' : 'Fechar';
+    }
+  </script>
+</body>
+</html>

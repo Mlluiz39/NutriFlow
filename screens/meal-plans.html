@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>GLP Fit AI — Cardápios</title>
+  <link rel="stylesheet" href="../theme.css" />
+  <style>
+    .day-selector {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .day-selector .day-btn {
+      padding: 10px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .day-selector .day-btn:hover { border-color: var(--accent); }
+    .day-selector .day-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent-dim);
+    }
+    .day-selector .day-btn .dow { display: block; font-size: 0.6875rem; color: var(--muted); font-weight: 500; }
+    .day-selector .day-btn.active .dow { color: var(--accent-dim); }
+
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .meal-card .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .meal-card .meal-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .meal-card .meal-name {
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+    .meal-card .meal-stats {
+      display: flex;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .meal-card .meal-stats span { display: flex; align-items: center; gap: 3px; }
+    .meal-card .meal-items {
+      font-size: 0.8125rem;
+      color: var(--fg);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .nutrition-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .nutrition-summary .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .nutrition-summary .row .val { font-weight: 700; }
+    .nutrition-summary .row .label { font-size: 0.875rem; }
+    .nutrition-summary .row .target { font-size: 0.75rem; color: var(--muted); }
+
+    .rule-card {
+      background: var(--warning-bg);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" style="padding-bottom:80px;">
+    <div class="app-header">
+      <div class="logo">
+        <div class="logo-mark">G</div>
+        <span style="font-weight:700;font-size:1rem;">GLP Fit AI</span>
+      </div>
+      <a href="dashboard.html" class="btn btn-sm btn-ghost">Fechar</a>
+    </div>
+
+    <div class="page-title">
+      <h1>Cardápios GLP-1</h1>
+      <p>Refeições leves, alta proteína e digestão confortável</p>
+    </div>
+
+    <div class="rule-card">
+      <strong>🍽️ Refeições pensadas para você</strong><br />
+      Priorizamos proteína magra, fibras equilibradas e preparo leve para minimizar náuseas e desconforto digestivo comum em usuários GLP-1.
+    </div>
+
+    <!-- Day selector -->
+    <div class="day-selector" id="day-selector">
+      <div class="day-btn active" data-day="0"><span class="dow">SEG</span>16/06</div>
+      <div class="day-btn" data-day="1"><span class="dow">TER</span>17/06</div>
+      <div class="day-btn" data-day="2"><span class="dow">QUA</span>18/06</div>
+      <div class="day-btn" data-day="3"><span class="dow">QUI</span>19/06</div>
+      <div class="day-btn" data-day="4"><span class="dow">SEX</span>20/06</div>
+      <div class="day-btn" data-day="5"><span class="dow">SÁB</span>21/06</div>
+      <div class="day-btn" data-day="6"><span class="dow">DOM</span>22/06</div>
+    </div>
+
+    <!-- Nutrition summary -->
+    <div class="nutrition-summary" id="nutrition-summary">
+      <div class="row">
+        <span class="label">Calorias</span>
+        <span><span class="val">1.240</span> <span class="target">/ 1.600</span></span>
+      </div>
+      <div class="progress-bar mb-8"><div class="fill fill-accent" style="width:78%;"></div></div>
+      <div class="row">
+        <span class="label">Proteína</span>
+        <span><span class="val">82g</span> <span class="target">/ 100g</span></span>
+      </div>
+      <div class="progress-bar mb-8"><div class="fill fill-protein" style="width:82%;"></div></div>
+      <div class="row">
+        <span class="label">Hidratação</span>
+        <span><span class="val">1.4L</span> <span class="target">/ 2.0L</span></span>
+      </div>
+      <div class="progress-bar"><div class="fill fill-hydration" style="width:70%;"></div></div>
+    </div>
+
+    <!-- Meal list -->
+    <div id="meal-list">
+      <div class="meal-card slide-up">
+        <div class="meal-header">
+          <span class="meal-name">Café da manhã</span>
+          <span class="meal-time">07:30</span>
+        </div>
+        <div class="meal-stats">
+          <span>🔥 320 kcal</span>
+          <span>🥩 28g prot</span>
+          <span>🧈 12g gor</span>
+          <span>🌾 22g carb</span>
+        </div>
+        <div class="meal-items">Omelete de 2 claras + 1 ovo com espinafre · 1 fatia de pão integral · 1 xícara de chá verde</div>
+      </div>
+
+      <div class="meal-card slide-up">
+        <div class="meal-header">
+          <span class="meal-name">Lanche da manhã</span>
+          <span class="meal-time">10:00</span>
+        </div>
+        <div class="meal-stats">
+          <span>🔥 150 kcal</span>
+          <span>🥩 10g prot</span>
+          <span>🧈 4g gor</span>
+          <span>🌾 18g carb</span>
+        </div>
+        <div class="meal-items">1 iogurte grego desnatado · 1/2 banana · 1 colher de chia</div>
+      </div>
+
+      <div class="meal-card slide-up">
+        <div class="meal-header">
+          <span class="meal-name">Almoço</span>
+          <span class="meal-time">12:30</span>
+        </div>
+        <div class="meal-stats">
+          <span>🔥 450 kcal</span>
+          <span>🥩 35g prot</span>
+          <span>🧈 14g gor</span>
+          <span>🌾 38g carb</span>
+        </div>
+        <div class="meal-items">150g peito de frango grelhado · 1/2 xícara arroz integral · 1 xícara brócolis no vapor · 1 colher azeite · Salada de folhas à vontade</div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <span class="meal-name">Lanche da tarde</span>
+          <span class="meal-time">15:30</span>
+        </div>
+        <div class="meal-stats">
+          <span>🔥 180 kcal</span>
+          <span>🥩 15g prot</span>
+          <span>🧈 6g gor</span>
+          <span>🌾 14g carb</span>
+        </div>
+        <div class="meal-items">1 scoop whey isolado com água · 10 amêndoas</div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <span class="meal-name">Jantar</span>
+          <span class="meal-time">19:00</span>
+        </div>
+        <div class="meal-stats">
+          <span>🔥 380 kcal</span>
+          <span>🥩 30g prot</span>
+          <span>🧈 10g gor</span>
+          <span>🌾 28g carb</span>
+        </div>
+        <div class="meal-items">Sopa de legumes com frango desfiado · 1 fatia pão integral · 1 maçã</div>
+      </div>
+    </div>
+
+    <div class="text-center mt-16 mb-16">
+      <a href="recipes.html" class="btn btn-outline">Explorar receitas</a>
+      <a href="#" class="btn btn-secondary mt-8" style="display:inline-flex;">Gerar novo cardápio com IA</a>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Hoje</span>
+    </a>
+    <a href="meal-plans.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      <span>Cardápio</span>
+    </a>
+    <a href="symptoms.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Sintomas</span>
+    </a>
+    <a href="recipes.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+      <span>Receitas</span>
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>GLP Fit AI — Sintomas</title>
+  <link rel="stylesheet" href="../theme.css" />
+  <style>
+    .log-date {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .symptom-slider-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .symptom-slider-group .symptom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .symptom-slider-group .symptom-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+    .symptom-slider-group .symptom-level {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .level-none { color: var(--success); }
+    .level-low { color: var(--accent); }
+    .level-mid { color: var(--warning); }
+    .level-high { color: var(--danger); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+      margin: 6px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 3px solid var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 3px solid var(--surface);
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6875rem;
+      color: var(--muted);
+    }
+
+    .hydration-counter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .hydration-counter .big {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--hydration);
+    }
+    .hydration-counter .sub { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; }
+
+    .water-grid {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .water-cup {
+      width: 36px;
+      height: 44px;
+      border: 2px solid var(--border);
+      border-radius: 4px 4px 8px 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: transparent;
+      position: relative;
+    }
+    .water-cup.filled {
+      background: var(--hydration);
+      border-color: var(--hydration);
+    }
+    .water-cup.filled::after {
+      content: '💧';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+    }
+
+    .weekly-overview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .weekly-overview .week-header {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin-bottom: 10px;
+    }
+    .symptom-week-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 0.8125rem;
+    }
+    .symptom-week-row .s-name { width: 90px; font-weight: 500; flex-shrink: 0; }
+    .symptom-week-row .s-days {
+      display: flex;
+      gap: 3px;
+      flex: 1;
+    }
+    .symptom-week-row .s-days .day-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--border);
+    }
+    .symptom-week-row .s-days .day-dot.low { background: var(--accent-bg); }
+    .symptom-week-row .s-days .day-dot.mid { background: var(--warning-bg); }
+    .symptom-week-row .s-days .day-dot.high { background: var(--danger-bg); }
+    .symptom-week-row .s-trend { font-size: 0.75rem; width: 40px; text-align: right; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell" style="padding-bottom:80px;">
+    <div class="app-header">
+      <div class="logo">
+        <div class="logo-mark">G</div>
+        <span style="font-weight:700;font-size:1rem;">GLP Fit AI</span>
+      </div>
+      <span class="pill pill-success">✓ Registrado hoje</span>
+    </div>
+
+    <div class="page-title">
+      <h1>Rastreador de sintomas</h1>
+      <p>Registro diário — segunda, 16 de junho</p>
+    </div>
+
+    <div class="tabs mb-16">
+      <button class="tab active" onclick="switchTab('daily', this)">Diário</button>
+      <button class="tab" onclick="switchTab('weekly', this)">Semanal</button>
+    </div>
+
+    <!-- Daily view -->
+    <div id="daily-view">
+      <!-- Hydration -->
+      <div class="hydration-counter slide-up">
+        <div class="big" id="water-count">5</div>
+        <div class="sub">de 8 copos de água hoje</div>
+        <div class="water-grid" id="water-grid">
+          <div class="water-cup filled" data-idx="0"></div>
+          <div class="water-cup filled" data-idx="1"></div>
+          <div class="water-cup filled" data-idx="2"></div>
+          <div class="water-cup filled" data-idx="3"></div>
+          <div class="water-cup filled" data-idx="4"></div>
+          <div class="water-cup" data-idx="5"></div>
+          <div class="water-cup" data-idx="6"></div>
+          <div class="water-cup" data-idx="7"></div>
+        </div>
+      </div>
+
+      <h3 class="mb-12">Como você está se sentindo hoje?</h3>
+
+      <div class="symptom-slider-group" data-symptom="nausea">
+        <div class="symptom-header">
+          <span class="symptom-name">Náusea</span>
+          <span class="symptom-level level-none">Nenhuma</span>
+        </div>
+        <input type="range" min="0" max="3" value="1" />
+        <div class="slider-labels">
+          <span>Nenhuma</span>
+          <span>Leve</span>
+          <span>Moderada</span>
+          <span>Intensa</span>
+        </div>
+      </div>
+
+      <div class="symptom-slider-group" data-symptom="constipation">
+        <div class="symptom-header">
+          <span class="symptom-name">Constipação</span>
+          <span class="symptom-level level-low">Leve</span>
+        </div>
+        <input type="range" min="0" max="3" value="0" />
+        <div class="slider-labels">
+          <span>Nenhuma</span>
+          <span>Leve</span>
+          <span>Moderada</span>
+          <span>Intensa</span>
+        </div>
+      </div>
+
+      <div class="symptom-slider-group" data-symptom="reflux">
+        <div class="symptom-header">
+          <span class="symptom-name">Refluxo</span>
+          <span class="symptom-level level-none">Nenhum</span>
+        </div>
+        <input type="range" min="0" max="3" value="0" />
+        <div class="slider-labels">
+          <span>Nenhum</span>
+          <span>Leve</span>
+          <span>Moderado</span>
+          <span>Intenso</span>
+        </div>
+      </div>
+
+      <div class="symptom-slider-group" data-symptom="fatigue">
+        <div class="symptom-header">
+          <span class="symptom-name">Fadiga</span>
+          <span class="symptom-level level-mid">Moderada</span>
+        </div>
+        <input type="range" min="0" max="3" value="2" />
+        <div class="slider-labels">
+          <span>Nenhuma</span>
+          <span>Leve</span>
+          <span>Moderada</span>
+          <span>Intensa</span>
+        </div>
+      </div>
+
+      <div class="symptom-slider-group" data-symptom="hunger">
+        <div class="symptom-header">
+          <span class="symptom-name">Fome</span>
+          <span class="symptom-level level-low">Leve</span>
+        </div>
+        <input type="range" min="0" max="3" value="1" />
+        <div class="slider-labels">
+          <span>Normal</span>
+          <span>Leve</span>
+          <span>Moderada</span>
+          <span>Intensa</span>
+        </div>
+      </div>
+
+      <div class="mt-16 mb-16">
+        <button class="btn btn-primary btn-full" onclick="saveSymptoms()">Salvar registro de hoje</button>
+      </div>
+
+      <div class="input-group">
+        <label>Anotações</label>
+        <textarea class="input" rows="2" placeholder="Como foi seu dia? Algo que mereça registro..."></textarea>
+      </div>
+
+      <div class="tip-card mt-16">
+        <span class="tip-icon">💡</span>
+        <div class="tip-text"><strong>Padrão identificado:</strong> Sua fadiga tem sido mais frequente no período da tarde. Tente incluir uma fonte de proteína no lanche das 15h para manter a energia.</div>
+      </div>
+    </div>
+
+    <!-- Weekly view -->
+    <div id="weekly-view" style="display:none;">
+      <div class="weekly-overview">
+        <div class="week-header">Resumo da semana</div>
+
+        <div class="symptom-week-row">
+          <span class="s-name">Náusea</span>
+          <div class="s-days">
+            <div class="day-dot"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot mid"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot low"></div>
+          </div>
+          <span class="s-trend">↓</span>
+        </div>
+
+        <div class="symptom-week-row">
+          <span class="s-name">Constipação</span>
+          <div class="s-days">
+            <div class="day-dot low"></div>
+            <div class="day-dot mid"></div>
+            <div class="day-dot mid"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot"></div>
+          </div>
+          <span class="s-trend">↓</span>
+        </div>
+
+        <div class="symptom-week-row">
+          <span class="s-name">Refluxo</span>
+          <div class="s-days">
+            <div class="day-dot"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot"></div>
+          </div>
+          <span class="s-trend">→</span>
+        </div>
+
+        <div class="symptom-week-row">
+          <span class="s-name">Fadiga</span>
+          <div class="s-days">
+            <div class="day-dot mid"></div>
+            <div class="day-dot mid"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot mid"></div>
+            <div class="day-dot high"></div>
+            <div class="day-dot mid"></div>
+            <div class="day-dot low"></div>
+          </div>
+          <span class="s-trend">↑</span>
+        </div>
+
+        <div class="symptom-week-row">
+          <span class="s-name">Fome</span>
+          <div class="s-days">
+            <div class="day-dot low"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot low"></div>
+            <div class="day-dot"></div>
+            <div class="day-dot low"></div>
+          </div>
+          <span class="s-trend">↓</span>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="flex justify-between items-center" style="margin-bottom:8px;">
+          <span class="font-semibold">Hidratação semanal</span>
+          <span class="font-bold" style="color:var(--hydration);">6,8L</span>
+        </div>
+        <div class="chart-bars" style="height:60px;">
+          <div class="bar" style="height:50%;"><span class="bar-label">Seg</span></div>
+          <div class="bar" style="height:70%;"><span class="bar-label">Ter</span></div>
+          <div class="bar" style="height:60%;"><span class="bar-label">Qua</span></div>
+          <div class="bar" style="height:80%;"><span class="bar-label">Qui</span></div>
+          <div class="bar" style="height:40%;"><span class="bar-label">Sex</span></div>
+          <div class="bar" style="height:75%;"><span class="bar-label">Sáb</span></div>
+          <div class="bar bar-current" style="height:62%;"><span class="bar-label">Dom</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Hoje</span>
+    </a>
+    <a href="meal-plans.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      <span>Cardápio</span>
+    </a>
+    <a href="symptoms.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Sintomas</span>
+    </a>
+    <a href="recipes.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+      <span>Receitas</span>
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </a>
+  </nav>
+
+  <script>
+    // Water cups
+    document.querySelectorAll('.water-cup').forEach(function(cup) {
+      cup.addEventListener('click', function() {
+        var idx = parseInt(this.dataset.idx);
+        var filled = false;
+        document.querySelectorAll('.water-cup').forEach(function(c, i) {
+          if (i <= idx) { c.classList.add('filled'); if (i === idx && c.classList.contains('filled')) filled = true; }
+          else c.classList.remove('filled');
+        });
+        // Toggle last cup
+        if (filled && idx === parseInt(document.querySelector('.water-cup:last-child').dataset.idx)) {
+          this.classList.remove('filled');
+        }
+        var count = document.querySelectorAll('.water-cup.filled').length;
+        document.getElementById('water-count').textContent = count;
+      });
+    });
+
+    // Symptom sliders
+    document.querySelectorAll('.symptom-slider-group input[type="range"]').forEach(function(slider) {
+      slider.addEventListener('input', function() {
+        var val = parseInt(this.value);
+        var levelEl = this.closest('.symptom-slider-group').querySelector('.symptom-level');
+        var labels = ['Nenhum(a)', 'Leve', 'Moderado(a)', 'Intenso(a)'];
+        var classes = ['level-none', 'level-low', 'level-mid', 'level-high'];
+        levelEl.textContent = labels[val];
+        levelEl.className = 'symptom-level ' + classes[val];
+      });
+    });
+
+    // Tab switching
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('daily-view').style.display = name === 'daily' ? '' : 'none';
+      document.getElementById('weekly-view').style.display = name === 'weekly' ? '' : 'none';
+    }
+
+    function saveSymptoms() {
+      alert('Registro de sintomas salvo! ✓');
+    }
+  </script>
+</body>
+</html>
